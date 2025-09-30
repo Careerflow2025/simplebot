@@ -1,10 +1,14 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
+const QRCode = require('qrcode');
 const express = require('express');
 
 // Express server for health checks and keeping service alive
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Store QR code for web display
+let currentQR = null;
 
 app.get('/', (req, res) => {
   res.send(`
@@ -12,12 +16,15 @@ app.get('/', (req, res) => {
     <html>
     <head>
       <title>LocumMeds WhatsApp Bot</title>
+      <meta http-equiv="refresh" content="3">
       <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; text-align: center; }
         .status { padding: 20px; background: #e8f5e9; border-radius: 8px; margin-bottom: 20px; }
-        .instructions { background: #f5f5f5; padding: 20px; border-radius: 8px; }
+        .qr-container { padding: 30px; background: #fff; border-radius: 8px; margin: 20px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .qr-container img { max-width: 300px; height: auto; border: 2px solid #ddd; padding: 10px; background: white; }
+        .instructions { background: #f5f5f5; padding: 20px; border-radius: 8px; text-align: left; }
         h1 { color: #2e7d32; }
-        code { background: #fff; padding: 2px 6px; border-radius: 3px; }
+        .alert { padding: 15px; background: #fff3cd; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffc107; }
       </style>
     </head>
     <body>
@@ -26,6 +33,19 @@ app.get('/', (req, res) => {
         <h2>Status: ${botReady ? '✅ Active' : '⏳ Initializing...'}</h2>
         <p>Bot is ${botReady ? 'ready and monitoring messages' : 'starting up'}</p>
       </div>
+      ${currentQR ? `
+        <div class="qr-container">
+          <h2>📱 Scan QR Code with WhatsApp</h2>
+          <img src="${currentQR}" alt="WhatsApp QR Code" />
+          <div class="alert">
+            <strong>How to scan:</strong><br>
+            1. Open WhatsApp on your phone<br>
+            2. Go to Settings → Linked Devices<br>
+            3. Tap "Link a Device"<br>
+            4. Scan the QR code above
+          </div>
+        </div>
+      ` : ''}
       <div class="instructions">
         <h3>How it works:</h3>
         <ul>
@@ -101,18 +121,39 @@ We look forward to receiving your response.`;
 let botReady = false;
 
 // QR Code generation for authentication
-client.on('qr', (qr) => {
+client.on('qr', async (qr) => {
   console.log('\n╔══════════════════════════════════════════════════════╗');
-  console.log('║          SCAN THIS QR CODE WITH WHATSAPP            ║');
+  console.log('║          SCAN QR CODE WITH WHATSAPP                 ║');
   console.log('╚══════════════════════════════════════════════════════╝\n');
+
+  // Generate compact terminal QR code
   qrcode.generate(qr, { small: true });
-  console.log('\n📱 Open WhatsApp > Linked Devices > Link a Device');
-  console.log('🔗 Scan the QR code above to authenticate\n');
+
+  // Generate web-friendly QR code
+  try {
+    currentQR = await QRCode.toDataURL(qr, {
+      width: 300,
+      margin: 2,
+      color: {
+        dark: '#000000',
+        light: '#FFFFFF'
+      }
+    });
+    console.log('\n📱 EASIER OPTION: Open your browser at:');
+    console.log(`   👉 http://localhost:${PORT}`);
+    console.log('   Scan the cleaner QR code from your browser!\n');
+  } catch (err) {
+    console.error('Failed to generate web QR code:', err);
+  }
+
+  console.log('📱 WhatsApp → Settings → Linked Devices → Link a Device');
+  console.log('🔗 Then scan the QR code\n');
 });
 
 // Client ready
 client.on('ready', () => {
   botReady = true;
+  currentQR = null; // Clear QR code when authenticated
   console.log('✅ WhatsApp Bot is ready and monitoring messages!');
   console.log(`🌐 Access dashboard at: http://localhost:${PORT}`);
 });
