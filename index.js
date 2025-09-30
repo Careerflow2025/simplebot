@@ -109,12 +109,12 @@ const HEALTHCARE_KEYWORDS = [
 // Auto-reply message template
 const AUTO_REPLY_MESSAGE = `Dear Candidate,
 
-Thank you for applying for this position, could you provide us with your most recent CV?
+Thank you for applying for this position, could you provide us with your *most recent CV?*
 
 In the meantime, we would also appreciate it if you could share the following details:
-• Email address
-• Postcode
-• Availability to start
+• *Email address*
+• *Postcode*
+• *Availability to start*
 
 We look forward to receiving your response.`;
 
