@@ -67,77 +67,68 @@ Access the web dashboard at `http://localhost:3000` to:
 - View monitored keywords
 - Verify bot is active
 
-## Deployment Options
+## 🆓 FREE Deployment Options
 
-### Option 1: Railway.app (Recommended - Free Tier Available)
+### 🏆 Option 1: Render.com (RECOMMENDED - 100% FREE)
 
-1. Create account at [railway.app](https://railway.app)
-2. Click "New Project" → "Deploy from GitHub repo"
-3. Connect your GitHub repository
-4. Railway will auto-detect Node.js and deploy
-5. Set up a custom domain or use Railway's provided URL
-6. Visit the URL and scan QR code to authenticate
+**Best for**: Quick setup, no credit card required
 
-**Note**: Railway provides persistent storage for WhatsApp session data.
-
-### Option 2: Render.com (Free Tier)
-
-1. Create account at [render.com](https://render.com)
-2. Click "New +" → "Web Service"
-3. Connect your GitHub repository
+1. Go to [render.com](https://render.com) and sign up with GitHub (FREE)
+2. Click **"New +"** → Select **"Web Service"**
+3. Connect GitHub repository: `Careerflow2025/simplebot`
 4. Configure:
    - **Build Command**: `npm install`
    - **Start Command**: `npm start`
-5. Deploy and visit the URL to scan QR code
+   - **Plan**: Select **FREE**
+5. Click **"Create Web Service"**
+6. Visit the provided URL and scan QR code
+7. **Done!** Bot is live 24/7
 
-### Option 3: Heroku
+**Note**: Free tier sleeps after 15 min of inactivity, but wakes instantly when messages arrive.
 
-1. Install Heroku CLI
-2. Create `Procfile`:
-   ```
-   web: node index.js
-   ```
-3. Deploy:
+### 🌐 Option 2: Oracle Cloud (TRUE 24/7 - FREE Forever)
+
+**Best for**: Always-on operation, no restarts
+
+1. Sign up at [oracle.com/cloud/free](https://www.oracle.com/cloud/free/) (no credit card after trial)
+2. Create VM Instance: VM.Standard.E2.1.Micro (Always Free)
+3. SSH into server and install:
    ```bash
-   heroku create locummeds-whatsapp-bot
-   heroku buildpacks:add heroku/nodejs
-   heroku buildpacks:add jontewks/puppeteer
-   git push heroku main
+   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+   sudo apt-get install -y nodejs git
+   git clone https://github.com/Careerflow2025/simplebot.git
+   cd simplebot
+   npm install
+   sudo npm install -g pm2
+   pm2 start index.js --name whatsapp-bot
+   pm2 save
+   pm2 startup
    ```
+4. Open port 3000 in firewall
+5. Visit `http://<your-vm-ip>:3000` and scan QR code
 
-### Option 4: VPS (DigitalOcean, Linode, AWS EC2)
+### ⚡ Option 3: Glitch.com (EASIEST - 100% FREE)
 
-```bash
-# SSH into your server
-ssh user@your-server-ip
+**Best for**: Absolute beginners
 
-# Install Node.js
-curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-sudo apt-get install -y nodejs
+1. Go to [glitch.com](https://glitch.com) and sign in (FREE)
+2. Click **"New Project"** → **"Import from GitHub"**
+3. Paste: `https://github.com/Careerflow2025/simplebot`
+4. Click **"Show"** → Opens your bot
+5. Scan QR code
+6. **Done!**
 
-# Clone your bot
-git clone <your-repo-url>
-cd simplebot
-
-# Install dependencies
-npm install
-
-# Install PM2 for process management
-sudo npm install -g pm2
-
-# Start bot with PM2
-pm2 start index.js --name whatsapp-bot
-pm2 save
-pm2 startup
-```
-
-### Option 5: Local Machine (Development/Testing)
+### 🚀 Option 4: Local Machine (Testing)
 
 ```bash
 npm start
 ```
 
-Keep the terminal window open and your computer on.
+Keep terminal open and computer on.
+
+---
+
+📖 **Detailed deployment guide**: See [DEPLOYMENT.md](./DEPLOYMENT.md) for step-by-step instructions.
 
 ## Important Notes
 
